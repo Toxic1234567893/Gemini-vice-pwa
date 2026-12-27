@@ -1,0 +1,9 @@
+{
+  "name": "Gemini Assistant PWA",
+  "short_name": "Gemini",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "portrait"
+}
