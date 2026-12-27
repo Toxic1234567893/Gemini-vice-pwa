@@ -4,25 +4,35 @@ const transcript = document.getElementById('transcript');
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 if (SpeechRecognition) {
-    const recognition = new SpeechRecognition();
-    recognition.lang = 'te-IN';
-    recognition.interimResults = false;
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'te-IN';
+  recognition.interimResults = false;
 
-    micBtn.addEventListener('click', () => {
-        transcript.textContent = "Listening...";
-        recognition.start();
-    });
+  micBtn.addEventListener('click', () => {
+    transcript.textContent = "Listening...";
+    recognition.start();
+  });
 
-    recognition.onresult = (event) => {
-        const text = event.results[0][0].transcript;
-        transcript.textContent = "You: " + text;
-        speak("Received: " + text);
-    };
+  recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript;
+    transcript.textContent = "You: " + text;
+    speak("Received: " + text);
+  };
+
+  recognition.onerror = (event) => {
+    transcript.textContent = "Error occurred: " + event.error;
+    console.error("Speech recognition error", event.error);
+  };
+
+  recognition.onend = () => {
+    console.log("Speech recognition service disconnected");
+  };
+
 } else {
-    transcript.textContent = "Speech not supported";
+  transcript.textContent = "Speech not supported";
 }
 
 function speak(text) {
-    const utterance = new SpeechSynthesisUtterance(text);
-    window.speechSynthesis.speak(utterance);
+  const utterance = new SpeechSynthesisUtterance(text);
+  window.speechSynthesis.speak(utterance);
 }
