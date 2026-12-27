@@ -1,22 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gemini Voice Assistant</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini Assistant PWA</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
 </head>
 <body>
-    <div id="app">
-        <header>
-            <h1>Gemini Assistant</h1>
-        </header>
-        <main>
-            <div id="transcript"></div>
-        </main>
-        <footer>
-            <button id="mic-btn">🎤</button>
-        </footer>
-    </div>
-    <script src="app.js"></script>
+  <header>
+    <h1>Gemini Assistant</h1>
+  </header>
+  
+  <main>
+    <div id="transcript">నొక్కండి... మాట్లాడాలనుకున్నది చెప్పండి.</div>
+  </main>
+
+  <footer>
+    <button id="mic-btn" aria-label="మైక్రోఫోన్">
+      <span class="material-icons">mic</span>
+    </button>
+  </footer>
+
+  <script src="app.js"></script>
 </body>
 </html>
