@@ -1,38 +1,64 @@
 const micBtn = document.getElementById('mic-btn');
 const transcript = document.getElementById('transcript');
-
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
+async function requestMicPermission() {
+try {
+const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+stream.getTracks().forEach(t => t.stop());
+} catch (err) {
+console.error("Microphone permission denied", err);
+throw err;
+}
+}
 if (SpeechRecognition) {
-  const recognition = new SpeechRecognition();
-  recognition.lang = 'te-IN';
-  recognition.interimResults = false;
-
-  micBtn.addEventListener('click', () => {
-    transcript.textContent = "Listening...";
-    recognition.start();
-  });
-
-  recognition.onresult = (event) => {
-    const text = event.results[0][0].transcript;
-    transcript.textContent = "You: " + text;
-    speak("Received: " + text);
-  };
-
-  recognition.onerror = (event) => {
-    transcript.textContent = "Error occurred: " + event.error;
-    console.error("Speech recognition error", event.error);
-  };
-
-  recognition.onend = () => {
-    console.log("Speech recognition service disconnected");
-  };
-
+const recognition = new SpeechRecognition();
+recognition.lang = 'te-IN';
+recognition.continuous = false; // సెట్టింగ్ మార్చాము
+recognition.interimResults = true; // సెట్టింగ్ మార్చాము
+let isListening = false;
+micBtn.addEventListener('click', async () => {
+if (isListening) return;
+try {
+await requestMicPermission();
+transcript.textContent = "Listening...";
+isListening = true;
+recognition.start();
+} catch (err) {
+transcript.textContent = "Microphone permission required to speak.";
+}
+});
+recognition.onresult = (event) => {
+let interimTranscript = '';
+let finalTranscript = '';
+for (let i = event.resultIndex; i < event.results.length; ++i) {
+if (event.results[i].isFinal) {
+finalTranscript += event.results[i][0].transcript;
 } else {
-  transcript.textContent = "Speech not supported";
+interimTranscript += event.results[i][0].transcript;
 }
-
+}
+if (finalTranscript) {
+transcript.textContent = "You: " + finalTranscript;
+speak("Received: " + finalTranscript);
+} else {
+transcript.textContent = "Listening... " + interimTranscript;
+}
+};
+recognition.onerror = (event) => {
+console.error("Speech recognition error:", event.error);
+transcript.textContent = "Error occurred: " + event.error;
+isListening = false;
+};
+recognition.onend = () => {
+console.log("Speech recognition service disconnected");
+isListening = false;
+};
+} else {
+transcript.textContent = "Speech not supported";
+}
 function speak(text) {
-  const utterance = new SpeechSynthesisUtterance(text);
-  window.speechSynthesis.speak(utterance);
+if ('speechSynthesis' in window) {
+const utterance = new SpeechSynthesisUtterance(text);
+window.speechSynthesis.speak(utterance);
 }
+}—
