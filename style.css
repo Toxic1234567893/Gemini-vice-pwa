@@ -60,3 +60,7 @@ footer {
 #mic-btn:active {
   transform: scale(0.95);
 }
+#mic-btn {
+    user-select: none;
+    -webkit-user-select: none;
+}
