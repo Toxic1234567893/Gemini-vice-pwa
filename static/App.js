@@ -1,4 +1,3 @@
-const micBtn = document.getElementById('mic-btn');
 const transcriptDiv = document.getElementById('transcript');
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -15,7 +14,6 @@ if (SpeechRecognition) {
   });
 
   recognition.onresult = async (event) => {
-    
     const text = event.results[0][0].transcript;
     transcriptDiv.textContent = text;
 
@@ -26,7 +24,6 @@ if (SpeechRecognition) {
         body: JSON.stringify({ query: text })
       });
       const data = await resp.json();
-      
       transcriptDiv.textContent = data.reply;
 
       if ('speechSynthesis' in window) {
