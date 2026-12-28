@@ -1,28 +1,52 @@
-const transcript = document.getElementById('transcript');
+const micBtn = document.getElementById('mic-btn');
+const transcriptDiv = document.getElementById('transcript');
+
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 if (SpeechRecognition) {
   const recognition = new SpeechRecognition();
   recognition.lang = 'te-IN';
-  let isListening = false;
+  recognition.continuous = false;
+  recognition.interimResults = false;
 
   micBtn.addEventListener('click', () => {
-    if (isListening) {
-      recognition.stop();
-    } else {
-      transcript.textContent = 'Listening...';
-      isListening = true;
+    try {
       recognition.start();
+      transcriptDiv.textContent = 'వినబడుతోంది...';
+    } catch (e) {
+      console.error('Recognition start error:', e);
+      transcriptDiv.textContent = 'మైక్ స్టార్ట్ అవ్వలేదు, మళ్ళీ నొక్కండి.';
     }
   });
 
-  recognition.onend = () => {
-    isListening = false;
+  recognition.onresult = async (event) => {
+    const text = event.results[0][0].transcript;
+    transcriptDiv.textContent = text;
+
+    try {
+      const resp = await fetch('/api/gemini', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: text })
+      });
+      const data = await resp.json();
+      transcriptDiv.textContent = data.reply;
+
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(data.reply);
+        utterance.lang = 'te-IN';
+        window.speechSynthesis.speak(utterance);
+      }
+    } catch (e) {
+      console.error('API Error:', e);
+      transcriptDiv.textContent = 'సర్వర్‌తో కనెక్ట్ అవ్వడంలో సమస్య వచ్చింది.';
+    }
   };
 
-  recognition.onerror = () => {
-    isListening = false;
+  recognition.onerror = (event) => {
+    console.error('Recognition error:', event.error);
+    transcriptDiv.textContent = 'వాయిస్ రికగ్నిషన్‌లో ఎర్రర్ వచ్చింది.';
   };
 } else {
-  transcript.textContent = 'Speech not supported';
+  transcriptDiv.textContent = 'మీ బ్రౌజర్‌లో వాయిస్ రికగ్నిషన్ సపోర్ట్ లేదు.';
 }
